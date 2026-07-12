@@ -129,6 +129,8 @@
   .tier.featured{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),var(--shadow)}
   .ribbon{position:absolute;top:14px;right:-34px;transform:rotate(45deg);background:var(--tc);color:#fff;
     font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 40px}
+  @media (prefers-color-scheme:dark){.ribbon{color:#04100f}}
+  :root[data-theme="light"] .ribbon{color:#fff}
   :root[data-theme="dark"] .ribbon{color:#04100f}
 
   .callout{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;
@@ -179,7 +181,9 @@
   footer{border-top:1px solid var(--line);margin-top:20px;padding:34px 0 60px;color:var(--muted);font-size:13px}
   .hidden{display:none !important}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-  @media print{header.top,.hero .cta,.icon-btn{display:none}.hidden{display:block !important}nav.tabs{display:none}}
+  @media print{header.top,.hero .cta,.icon-btn,nav.tabs,.pills{display:none}
+    .card,.tier,.phase,details.faq,.tablewrap{box-shadow:none}
+    body{background:#fff}}
 </style>
 </head>
 <body>
@@ -400,7 +404,17 @@
       </tbody></table></div>
       <h3>5. 貴社ご準備事項</h3>
       <ul class="check"><li>DWH への接続情報・アクセス権</li><li>Sigma ライセンス（弊社にて手配・提供。契約済みの場合は共有）</li><li>対象データの概要（主要テーブル・指標）</li><li>トレーニング参加者の確定</li></ul>
-      <h3>6. 次アクション</h3>
+      <h3>6. 役割分担（RACI 抜粋）</h3>
+      <div class="tablewrap"><table><thead><tr><th>タスク</th><th class="center">貴社</th><th class="center">弊社</th></tr></thead><tbody>
+        <tr><td>接続情報・データ提供</td><td class="center">R</td><td class="center">C</td></tr>
+        <tr><td>環境構築・接続設定</td><td class="center">C</td><td class="center">R</td></tr>
+        <tr><td>ダッシュボード構築</td><td class="center">A（要件・承認）</td><td class="center">R</td></tr>
+        <tr><td>トレーニング受講</td><td class="center">R</td><td class="center">R（実施）</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">R=実行 / A=承認 / C=協力</p>
+      <h3>7. リスク・懸念と対策</h3>
+      <ul class="clean pain"><li>接続情報の準備遅延 → 事前チェックリストで先行手当て。</li><li>対象ダッシュボードの要件が曖昧 → W1 で 1〜2 本に絞り込み合意。</li></ul>
+      <h3>8. 次アクション</h3>
       <div class="tablewrap"><table><thead><tr><th>#</th><th>アクション</th><th>担当</th><th>期限</th></tr></thead><tbody>
         <tr><td>1</td><td>接続情報の共有</td><td>貴社</td><td>W1</td></tr>
         <tr><td>2</td><td>環境初期設定</td><td>弊社</td><td>W1</td></tr>
@@ -429,7 +443,24 @@
       </tbody></table></div>
       <h3>5. 貴社ご準備事項</h3>
       <ul class="check"><li>複数 DWH／接続情報とアクセス権</li><li>Sigma ライセンス（弊社にて手配・提供。契約済みの場合は共有）</li><li>対象データの概要・主要指標の定義（現状 Excel 集計含む）</li><li>部門代表ユーザーのアサイン</li><li>権限方針（部門・役割ごとのアクセス範囲）</li></ul>
-      <h3>6. 次アクション</h3>
+      <h3>6. 役割分担（RACI 抜粋）</h3>
+      <div class="tablewrap"><table><thead><tr><th>タスク</th><th class="center">貴社</th><th class="center">弊社</th></tr></thead><tbody>
+        <tr><td>データ提供・品質確認</td><td class="center">R</td><td class="center">C</td></tr>
+        <tr><td>データモデル設計</td><td class="center">A</td><td class="center">R</td></tr>
+        <tr><td>権限・ガバナンス方針決定</td><td class="center">A</td><td class="center">R（提案）</td></tr>
+        <tr><td>ダッシュボード要件定義</td><td class="center">R</td><td class="center">C</td></tr>
+        <tr><td>ダッシュボード構築</td><td class="center">A</td><td class="center">R</td></tr>
+        <tr><td>トレーニング参加・展開</td><td class="center">R</td><td class="center">R（実施）</td></tr>
+        <tr><td>定着・社内推進</td><td class="center">R</td><td class="center">C</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">R=実行 / A=承認 / C=協力</p>
+      <h3>7. リスク・懸念と対策</h3>
+      <div class="tablewrap"><table><thead><tr><th>リスク</th><th>影響</th><th>対策</th></tr></thead><tbody>
+        <tr><td>指標定義が部門でバラバラ</td><td>手戻り</td><td>Phase 1 で指標カタログを先に合意</td></tr>
+        <tr><td>データ品質・鮮度の問題</td><td>信頼性</td><td>データ管理者と早期に確認</td></tr>
+        <tr><td>現場の巻き込み不足</td><td>定着不全</td><td>役割別トレーニング＋伴走で推進</td></tr>
+      </tbody></table></div>
+      <h3>8. 次アクション</h3>
       <div class="tablewrap"><table><thead><tr><th>#</th><th>アクション</th><th>担当</th><th>期限</th></tr></thead><tbody>
         <tr><td>1</td><td>接続情報・対象データ一覧の共有</td><td>貴社</td><td>W1</td></tr>
         <tr><td>2</td><td>データモデル設計ドラフト</td><td>弊社</td><td>W2</td></tr>
@@ -460,7 +491,24 @@
       </tbody></table></div>
       <h3>6. 貴社ご準備事項</h3>
       <ul class="check"><li>全社 DWH／接続・OAuth 構成に必要な権限</li><li>Sigma のエンタープライズライセンス（弊社にて手配・提供。契約済みの場合は共有）</li><li>セキュリティ・IT ガバナンス担当のアサイン</li><li>部門アンバサダーのアサイン</li><li>（該当時）Embedded 対象アプリ／プロダクトの仕様</li></ul>
-      <h3>7. 次アクション</h3>
+      <h3>7. 役割分担（RACI 抜粋）</h3>
+      <div class="tablewrap"><table><thead><tr><th>タスク</th><th class="center">貴社経営</th><th class="center">貴社IT/データ</th><th class="center">部門</th><th class="center">弊社</th></tr></thead><tbody>
+        <tr><td>ビジョン・予算承認</td><td class="center">A</td><td class="center">C</td><td class="center">I</td><td class="center">C</td></tr>
+        <tr><td>セキュリティ方針決定</td><td class="center">A</td><td class="center">R</td><td class="center">I</td><td class="center">C</td></tr>
+        <tr><td>データモデル体系設計</td><td class="center">I</td><td class="center">A</td><td class="center">C</td><td class="center">R</td></tr>
+        <tr><td>部門ロールアウト</td><td class="center">I</td><td class="center">C</td><td class="center">R</td><td class="center">R</td></tr>
+        <tr><td>CoE 運営</td><td class="center">I</td><td class="center">A</td><td class="center">C</td><td class="center">R→移管</td></tr>
+        <tr><td>内製化トレーニング</td><td class="center">I</td><td class="center">C</td><td class="center">R</td><td class="center">R（実施）</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">R=実行 / A=承認 / C=協力 / I=情報共有</p>
+      <h3>8. リスク・懸念と対策</h3>
+      <div class="tablewrap"><table><thead><tr><th>リスク</th><th>影響</th><th>対策</th></tr></thead><tbody>
+        <tr><td>セキュリティ要件の未確定</td><td>全社展開の遅延</td><td>Phase 0〜1 で情シスと先行合意</td></tr>
+        <tr><td>部門ごとの温度差</td><td>定着ムラ</td><td>パイロット成功事例で横展開を牽引</td></tr>
+        <tr><td>内製化人材の確保</td><td>自走不全</td><td>早期にトレーナー候補を選定・育成</td></tr>
+        <tr><td>スコープ肥大</td><td>予算/納期</td><td>変更管理・フェーズ分割で統制</td></tr>
+      </tbody></table></div>
+      <h3>9. 次アクション</h3>
       <div class="tablewrap"><table><thead><tr><th>#</th><th>アクション</th><th>担当</th><th>期限</th></tr></thead><tbody>
         <tr><td>1</td><td>ディスカバリー資料・現状データの共有</td><td>貴社</td><td>P0</td></tr>
         <tr><td>2</td><td>セキュリティ／OAuth 方針の一次合意</td><td>貴社IT・弊社</td><td>P0〜1</td></tr>
@@ -494,7 +542,7 @@
       <ol start="7"><li>DWH は？（Snowflake／BigQuery／Databricks／Redshift／その他／未導入）<span class="ans"></span></li><li>接続情報・アクセス権の準備は可能ですか（誰が権限を持つか）<span class="ans"></span></li><li>今回対象にしたい主要テーブル／データは？（1〜2 個）<span class="ans"></span></li><li>データの更新頻度は？ <span class="ans"></span></li></ol>
       <h3>4. Sigma ライセンス・環境</h3>
       <p class="muted" style="font-size:13px">ライセンスは弊社にて手配・提供可能です（本サービスに含められます）。</p>
-      <ol start="11"><li>ライセンスの状況：<span class="ans">□ 契約済み（手配不要）　□ トライアル中　□ 未契約（弊社手配を希望）</span></li><li>想定利用人数・アカウント種別（閲覧のみ／作成者 等）<span class="ans"></span></li></ol>
+      <ol start="11"><li>ライセンスの状況：<span class="ans">□ 契約済み（手配不要）　□ トライアル中　□ 未契約（弊社手配を希望）</span></li><li>想定利用人数・アカウント種別の希望（閲覧のみ／作成者 等）<span class="ans"></span></li></ol>
       <h3>5. 作りたいダッシュボード（1〜2 本）</h3>
       <ol start="13"><li>最初に作りたいダッシュボードのイメージ（誰が・何を見る？）①<span class="ans"></span> ②<span class="ans"></span></li><li>参考にしている既存レポート／画面は？（共有可否）<span class="ans"></span></li></ol>
       <h3>6. 体制・スケジュール</h3>
@@ -542,8 +590,9 @@
       <div class="tablewrap"><table><thead><tr><th>部門</th><th>ユースケース</th><th>対象ユーザー</th><th>優先度</th></tr></thead><tbody>
         <tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr>
       </tbody></table></div>
+      <ol start="27"><li>データ書き戻し（Input table）を伴う業務アプリ化の候補 <span class="ans"></span></li></ol>
       <h3>9. 契約・調達・スケジュール ／ 10. リスク</h3>
-      <ol start="27"><li>データ書き戻し（Input table）を伴う業務アプリ化の候補 <span class="ans"></span></li><li>Sigma 契約状況：<span class="ans">□ 契約済み（手配不要）　□ 交渉中　□ 未契約（弊社手配を希望）</span></li><li>予算・調達プロセス・承認フロー <span class="ans"></span></li><li>希望スケジュール（P0 開始・全社展開目標）<span class="ans"></span></li><li>社内的な障壁（温度差・人材不足・変更管理）<span class="ans"></span></li><li>譲れない制約・must 要件 <span class="ans"></span></li></ol>
+      <ol start="28"><li>Sigma 契約状況：<span class="ans">□ 契約済み（手配不要）　□ 交渉中　□ 未契約（弊社手配を希望）</span></li><li>予算・調達プロセス・承認フロー <span class="ans"></span></li><li>希望スケジュール（P0 開始・全社展開目標）<span class="ans"></span></li><li>社内的な障壁（温度差・人材不足・変更管理）<span class="ans"></span></li><li>譲れない制約・must 要件 <span class="ans"></span></li></ol>
     </div>
   </div></section>
 </main>
