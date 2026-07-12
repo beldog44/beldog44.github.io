@@ -2,6 +2,8 @@
 
 Sigma Computing（クラウドネイティブ BI／データアプリ基盤）の導入支援サービス「**sigma-practice**」を、成熟度に応じた 3 階層（**Light / Standard / Enterprise**）で提供するための営業・導入資料一式です。
 
+> 🌐 **閲覧用HTML（提案書・キックオフ・ヒアリングを1画面で切替）**: [`index.html`](index.html) をブラウザで開いてください。GitHub Pages 公開時は `https://beldog44.github.io/sigma-practice/` で表示できます（ライト／ダーク・印刷対応）。
+
 ## 収録資料
 
 | 種別 | 資料 | ファイル |
