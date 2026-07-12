@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sigma-practice ｜ Sigma 導入支援パッケージ</title>
+<style>
+  :root{
+    --paper:#f6f8f7; --surface:#ffffff; --surface-2:#eef3f1;
+    --ink:#10242b; --text:#243a41; --muted:#5c6f76; --line:#e1e9e6;
+    --accent:#0e8f80; --accent-ink:#0a6b60; --amber:#c47d22;
+    --t-light:#4fa899; --t-standard:#0e8f80; --t-ent:#0b504a;
+    --good:#2f8f6b; --shadow:0 1px 2px rgba(16,36,43,.05),0 8px 24px rgba(16,36,43,.06);
+    --maxw:1080px; --radius:14px;
+    --f-sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","YuGothic","Noto Sans JP",Meiryo,system-ui,sans-serif;
+    --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0b1316; --surface:#101d21; --surface-2:#16262a;
+      --ink:#eaf3f0; --text:#cddad8; --muted:#8aa0a0; --line:#1f3034;
+      --accent:#2dbcab; --accent-ink:#83dccf; --amber:#e2a552;
+      --t-light:#3f8c81; --t-standard:#2dbcab; --t-ent:#6fd0c4;
+      --good:#4bbd8e; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#f6f8f7; --surface:#ffffff; --surface-2:#eef3f1;
+    --ink:#10242b; --text:#243a41; --muted:#5c6f76; --line:#e1e9e6;
+    --accent:#0e8f80; --accent-ink:#0a6b60; --amber:#c47d22;
+    --t-light:#4fa899; --t-standard:#0e8f80; --t-ent:#0b504a;
+    --good:#2f8f6b; --shadow:0 1px 2px rgba(16,36,43,.05),0 8px 24px rgba(16,36,43,.06);
+  }
+  :root[data-theme="dark"]{
+    --paper:#0b1316; --surface:#101d21; --surface-2:#16262a;
+    --ink:#eaf3f0; --text:#cddad8; --muted:#8aa0a0; --line:#1f3034;
+    --accent:#2dbcab; --accent-ink:#83dccf; --amber:#e2a552;
+    --t-light:#3f8c81; --t-standard:#2dbcab; --t-ent:#6fd0c4;
+    --good:#4bbd8e; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--text);font-family:var(--f-sans);
+    font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased;letter-spacing:.01em;}
+  h1,h2,h3,h4{color:var(--ink);line-height:1.35;text-wrap:balance;margin:0;font-weight:700;letter-spacing:.01em}
+  p{margin:0}
+  a{color:var(--accent-ink);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+    font-family:var(--f-mono)}
+  .muted{color:var(--muted)}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* ---- top bar ---- */
+  header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:20px;height:60px}
+  .brand{display:flex;align-items:baseline;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .brand .mark{font-family:var(--f-mono);font-weight:700;color:var(--accent);font-size:18px;letter-spacing:-.02em}
+  .brand small{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.02em}
+  nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .tab{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;
+    font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;letter-spacing:.02em}
+  .tab:hover{color:var(--ink);background:var(--surface-2)}
+  .tab[aria-selected="true"]{color:var(--paper);background:var(--accent)}
+  .icon-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:16px;display:grid;place-items:center}
+  .icon-btn:hover{border-color:var(--accent)}
+
+  /* ---- hero ---- */
+  .hero{padding:76px 0 40px;position:relative;overflow:hidden}
+  .hero .eyebrow{margin-bottom:18px}
+  .hero h1{font-size:clamp(30px,5.2vw,52px);letter-spacing:-.02em;line-height:1.22}
+  .hero .lead{margin-top:22px;font-size:clamp(16px,2.2vw,20px);max-width:60ch;color:var(--text)}
+  .hero .cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px;
+    border:1px solid transparent;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--accent);color:var(--paper)}
+  .btn.primary:hover{background:var(--accent-ink);text-decoration:none}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--accent);text-decoration:none}
+  .ladder{position:absolute;right:-40px;bottom:-10px;display:flex;align-items:flex-end;gap:10px;opacity:.5;pointer-events:none}
+  .ladder i{display:block;width:34px;border-radius:8px 8px 0 0;background:linear-gradient(var(--accent),transparent)}
+  @media (max-width:760px){.ladder{display:none}}
+
+  /* ---- generic section ---- */
+  section.block{padding:34px 0;border-top:1px solid var(--line)}
+  .block h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.01em}
+  .block h2 + .sub{margin-top:8px;color:var(--muted);max-width:64ch}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(2,1fr)}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:820px){.cols-2,.cols-3{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .card h3{font-size:17px;margin-bottom:8px}
+  .card p{font-size:14.5px;color:var(--text)}
+
+  ul.clean{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:9px}
+  ul.clean li{position:relative;padding-left:24px;font-size:14.5px}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;
+    background:var(--accent);transform:rotate(45deg)}
+  .pain li::before{background:var(--amber);border-radius:50%;transform:none;width:7px;height:7px;top:.68em;left:3px}
+
+  /* ---- value table / comparison ---- */
+  .tablewrap{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:var(--surface-2);color:var(--ink);font-weight:700;position:sticky;top:0;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  td.center,th.center{text-align:center}
+  .cmp th:first-child,.cmp td:first-child{color:var(--muted);font-weight:600;white-space:nowrap}
+  .yes{color:var(--good);font-weight:700}
+  .no{color:var(--muted)}
+
+  /* ---- tier cards ---- */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;align-items:stretch}
+  @media (max-width:820px){.tiers{grid-template-columns:1fr}}
+  .tier{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;
+    display:flex;flex-direction:column;box-shadow:var(--shadow);overflow:hidden}
+  .tier::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--tc)}
+  .tier .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--tc);font-weight:700}
+  .tier h3{font-size:24px;margin:6px 0 2px;letter-spacing:-.01em}
+  .tier .role{font-size:13px;color:var(--muted);min-height:2.6em}
+  .tier .price{font-size:26px;font-weight:800;color:var(--ink);margin-top:14px;letter-spacing:-.01em}
+  .tier .price small{font-size:13px;font-weight:600;color:var(--muted)}
+  .tier .term{font-size:13px;color:var(--muted);margin-top:2px}
+  .tier ul.clean li::before{background:var(--tc)}
+  .tier.featured{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),var(--shadow)}
+  .ribbon{position:absolute;top:14px;right:-34px;transform:rotate(45deg);background:var(--tc);color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 40px}
+  @media (prefers-color-scheme:dark){.ribbon{color:#04100f}}
+  :root[data-theme="light"] .ribbon{color:#fff}
+  :root[data-theme="dark"] .ribbon{color:#04100f}
+
+  .callout{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;
+    font-size:14px;margin-top:16px}
+  .callout.amber{border-left-color:var(--amber)}
+
+  /* ---- phases ---- */
+  .phases{counter-reset:ph;display:grid;gap:10px;margin-top:18px}
+  .phase{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  .phase .n{counter-increment:ph;font-family:var(--f-mono);font-weight:700;color:var(--accent);
+    background:var(--surface-2);border-radius:8px;min-width:44px;height:44px;display:grid;place-items:center;font-size:15px}
+  .phase .n::before{content:"P" counter(ph)}
+  .phase h4{font-size:15px}
+  .phase p{font-size:13.5px;color:var(--muted);margin-top:2px}
+
+  /* ---- faq ---- */
+  details.faq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 18px;margin-top:10px}
+  details.faq summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0;list-style:none;
+    display:flex;justify-content:space-between;gap:12px;font-size:15px}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";color:var(--accent);font-weight:700;font-size:20px;line-height:1}
+  details.faq[open] summary::after{content:"–"}
+  details.faq p{padding:0 0 16px;font-size:14px;color:var(--text)}
+
+  /* ---- sub pills (kickoff / hearing tier switch) ---- */
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .pill{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;
+    font-weight:700;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer}
+  .pill[aria-selected="true"]{color:var(--paper);background:var(--tc,var(--accent));border-color:transparent}
+  .pill:hover{color:var(--ink)}
+
+  /* ---- doc (kickoff/hearing) ---- */
+  .doc h3{font-size:20px;margin-top:26px;padding-top:18px;border-top:1px dashed var(--line);letter-spacing:-.01em}
+  .doc h3:first-of-type{border-top:0;margin-top:8px}
+  .doc h4{font-size:15px;margin-top:16px;color:var(--accent-ink)}
+  .doc p{font-size:14.5px;margin-top:6px}
+  .doc ol{margin:10px 0 0;padding-left:22px;display:grid;gap:7px;font-size:14.5px}
+  .doc ol ul{margin:6px 0;padding-left:18px}
+  .check{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+  .check li{position:relative;padding-left:30px;font-size:14.5px}
+  .check li::before{content:"";position:absolute;left:0;top:.2em;width:18px;height:18px;border:2px solid var(--accent);
+    border-radius:5px}
+  .ans{color:var(--muted);font-size:13px;border-bottom:1px dashed var(--line);display:inline-block;min-width:min(320px,70%)}
+  .doc-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+  .doc-head .tag{font-family:var(--f-mono);font-size:12px;font-weight:700;color:var(--tc);letter-spacing:.12em;text-transform:uppercase}
+
+  footer{border-top:1px solid var(--line);margin-top:20px;padding:34px 0 60px;color:var(--muted);font-size:13px}
+  .hidden{display:none !important}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  @media print{header.top,.hero .cta,.icon-btn,nav.tabs,.pills{display:none}
+    .card,.tier,.phase,details.faq,.tablewrap{box-shadow:none}
+    body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="mark">sigma-practice</span><small>Sigma 導入支援パッケージ</small></div>
+    <nav class="tabs" role="tablist" aria-label="資料の切り替え">
+      <button class="tab" role="tab" aria-selected="true" data-view="proposal">提案書</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="kickoff">キックオフ資料</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="hearing">初回ヒアリング</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" aria-label="テーマ切り替え" title="ライト / ダーク">◐</button>
+  </div>
+</header>
+
+<!-- ===================== 提案書 ===================== -->
+<main id="view-proposal">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Sigma 導入支援サービスのご提案</p>
+      <h1>現場の誰もが、<br>自分でデータに問いを立て、<br>答えを引き出せる組織へ。</h1>
+      <p class="lead">Sigma Computing の導入を「ツールを入れる」で終わらせません。データモデル・権限設計・トレーニング・定着までを一気通貫で伴走し、成熟度に合わせて選べる 3 階層でご提供します。</p>
+      <div class="cta">
+        <a class="btn primary" href="#tiers">3 階層を見る →</a>
+        <button class="btn ghost" data-goto="hearing">初回ヒアリング（無料）</button>
+      </div>
+    </div>
+    <div class="ladder" aria-hidden="true">
+      <i style="height:70px;--accent:var(--t-light);background:linear-gradient(var(--t-light),transparent)"></i>
+      <i style="height:120px;--accent:var(--t-standard);background:linear-gradient(var(--t-standard),transparent)"></i>
+      <i style="height:180px;--accent:var(--t-ent);background:linear-gradient(var(--t-ent),transparent)"></i>
+    </div>
+  </section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">Executive Summary</p>
+    <h2>スプレッドシートの手触りで、クラウド規模の分析を。</h2>
+    <p class="sub">Sigma は、Snowflake / BigQuery / Databricks などのデータ基盤に対し、表計算とほぼ同じ操作感で直接分析できるクラウドネイティブ BI です。データを別基盤へコピーせず、貴社の DWH 上でそのままクエリするため、ガバナンスとセキュリティを保ったまま全社スケールへ広げられます。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>階層</th><th>一言で</th><th>主対象</th><th class="center">期間の目安</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Light</strong></td><td>まず小さく始め、価値を確かめる</td><td>初導入・PoC・小規模チーム</td><td class="center tnum">2〜4 週間</td></tr>
+        <tr><td><strong>Standard</strong></td><td>部門横断で本格的に使える状態にする</td><td>中規模・複数部門</td><td class="center tnum">6〜10 週間</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>全社基盤として展開し、内製化する</td><td>全社展開・内製化・組込み分析</td><td class="center tnum">3〜6 ヶ月＋継続</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">Challenges</p>
+    <h2>こんな「詰まり」が起きていませんか。</h2>
+    <div class="grid cols-2" style="margin-top:18px">
+      <div class="card"><ul class="clean pain">
+        <li>レポート依頼がデータ担当に集中し、待ち行列になっている。</li>
+        <li>Excel で個別集計し、数字の定義が人によってバラバラ。</li>
+      </ul></div>
+      <div class="card"><ul class="clean pain">
+        <li>BI は入れたが、一部の人しか触れず「見るだけ」で終わっている。</li>
+        <li>データが複数基盤にコピーされ、鮮度とガバナンスの管理が難しい。</li>
+      </ul></div>
+    </div>
+    <p class="callout">これらは「ツール選定」だけでは解決しません。<strong>データモデルの整備・権限設計・トレーニング・運用定着</strong>という一連の設計が要ります。sigma-practice はそこに伴走します。</p>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">Why Sigma</p>
+    <h2>Sigma が課題を「構造から」解く。</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>特長</th><th>内容</th><th>貴社にとっての意味</th></tr></thead>
+      <tbody>
+        <tr><td>スプレッドシート操作感</td><td>200 以上の関数。列（カラム）単位でロジックを管理し、大規模データでも高速。</td><td>現場が低い学習コストで自走できる。</td></tr>
+        <tr><td>データはそのまま</td><td>データを保持せず貴社 DWH に直接クエリ。基盤性能に応じて水平スケール。</td><td>コピーを増やさず鮮度とガバナンスを維持。</td></tr>
+        <tr><td>再利用可能なデータモデル</td><td>加工・計算・フィルタを一度定義し、複数ワークブックで再利用。</td><td>「数字の定義がバラバラ」を解消。</td></tr>
+        <tr><td>ガバナンス／権限</td><td>接続は管理者が一元管理。account types・teams・OAuth による行レベルセキュリティ。</td><td>全社展開しても安全に統制できる。</td></tr>
+        <tr><td>データアプリ／書き戻し</td><td>Input table によるデータ書き戻し、コントロール、アクション連鎖。</td><td>「見るだけ」を超え業務に組み込める。</td></tr>
+        <tr><td>Embedded／API／AI</td><td>自社アプリへの埋め込み、REST API、AI クエリ／AI アプリ。</td><td>プロダクトや自動化への展開余地。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="font-size:12.5px;margin-top:10px">出典: Sigma 公式ドキュメント（help.sigmacomputing.com）。</p>
+  </div></section>
+
+  <section class="block" id="tiers"><div class="wrap">
+    <p class="eyebrow">Packages</p>
+    <h2>成熟度に合わせて選ぶ、3 つの階層。</h2>
+    <p class="sub">Light → Standard → Enterprise の段階的拡張を前提に設計しています。小さく始めて、確かめてから広げられます。</p>
+    <div class="tiers">
+      <div class="tier" style="--tc:var(--t-light)">
+        <span class="k">Light</span><h3>スタートアップ支援</h3>
+        <p class="role">初導入・PoC・単一チーム。まず価値を確かめたい方へ。</p>
+        <div class="price">¥500,000<small> 〜（税別）</small></div>
+        <div class="term tnum">2〜4 週間 ／ ライセンス込み</div>
+        <ul class="clean">
+          <li>環境初期設定・データ接続 1 件</li>
+          <li>ダッシュボード 1〜2 本</li>
+          <li>基礎トレーニング 1 回</li>
+          <li>簡易運用ガイド</li>
+        </ul>
+      </div>
+      <div class="tier featured" style="--tc:var(--t-standard)">
+        <span class="ribbon">人気</span>
+        <span class="k">Standard</span><h3>本格導入支援</h3>
+        <p class="role">複数部門で自走し、数字の定義を統一したい方へ。</p>
+        <div class="price">¥2,000,000<small> 〜（税別）</small></div>
+        <div class="term tnum">6〜10 週間 ／ ライセンス込み</div>
+        <ul class="clean">
+          <li>複数接続・再利用可能なデータモデル</li>
+          <li>ダッシュボード／アプリ 5〜8 本</li>
+          <li>権限・ガバナンス設計</li>
+          <li>役割別トレーニング＋1〜2 ヶ月の定着伴走</li>
+        </ul>
+      </div>
+      <div class="tier" style="--tc:var(--t-ent)">
+        <span class="k">Enterprise</span><h3>全社展開・内製化支援</h3>
+        <p class="role">全社基盤として展開し、内製化・組込みまで進める方へ。</p>
+        <div class="price">¥6,000,000<small> 〜（個別見積）</small></div>
+        <div class="term tnum">3〜6 ヶ月＋継続 ／ ライセンス込み</div>
+        <ul class="clean">
+          <li>全社ガバナンス／セキュリティ設計（RLS・OAuth）</li>
+          <li>部門ロールアウト・Embedded／API</li>
+          <li>CoE 構築・内製化カリキュラム</li>
+          <li>SLA 付き継続サポート</li>
+        </ul>
+      </div>
+    </div>
+    <p class="callout amber">価格はプレースホルダーです。正式なお見積りは要件確定後にご提示します。<strong>各価格には Sigma ライセンスの手配・提供を含みます</strong>（利用規模に応じて調整）。</p>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">Comparison</p>
+    <h2>階層の比較</h2>
+    <div class="tablewrap"><table class="cmp">
+      <thead><tr><th>項目</th><th class="center">Light</th><th class="center">Standard</th><th class="center">Enterprise</th></tr></thead>
+      <tbody>
+        <tr><td>位置づけ</td><td>スタートアップ支援</td><td>本格導入支援</td><td>全社展開・内製化</td></tr>
+        <tr><td>データ接続</td><td>1 接続</td><td>複数接続</td><td>複数＋接続方式設計</td></tr>
+        <tr><td>データモデル</td><td>基本セットアップ</td><td>再利用可能モデル</td><td>全社モデル体系＋標準化</td></tr>
+        <tr><td>ダッシュボード/アプリ</td><td class="center tnum">1〜2 本</td><td class="center tnum">5〜8 本</td><td>多数＋データアプリ／Embedded</td></tr>
+        <tr><td>権限・ガバナンス</td><td>基本設定</td><td>teams / account types</td><td>RLS・OAuth・全社設計</td></tr>
+        <tr><td>トレーニング</td><td>基礎 1 回</td><td>基礎＋実践 複数回</td><td>内製化カリキュラム</td></tr>
+        <tr><td>定着・伴走</td><td>簡易ガイド</td><td>1〜2 ヶ月伴走</td><td>CoE＋SLA 継続</td></tr>
+        <tr><td>内製化支援</td><td class="center no">—</td><td class="center">一部</td><td class="center yes">中心</td></tr>
+        <tr><td>埋め込み/API</td><td class="center no">—</td><td class="center">相談ベース</td><td class="center yes">対応</td></tr>
+        <tr><td>期間の目安</td><td class="center tnum">2〜4 週間</td><td class="center tnum">6〜10 週間</td><td class="center tnum">3〜6 ヶ月＋継続</td></tr>
+        <tr><td>参考価格（税別・ライセンス込）</td><td class="center tnum">¥500,000〜</td><td class="center tnum">¥2,000,000〜</td><td class="center tnum">¥6,000,000〜</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h2>標準的な進め方</h2>
+    <p class="sub">どの階層も「目的からの逆算」で設計します。各フェーズの深さと反復回数が階層で変わります（Light は P0〜3 を圧縮、Enterprise は P0〜5 を反復）。</p>
+    <div class="phases">
+      <div class="phase"><div class="n"></div><div><h4>初回ヒアリング</h4><p>現状・目的・データ基盤・体制を把握する。</p></div></div>
+      <div class="phase"><div class="n"></div><div><h4>設計</h4><p>データモデル／権限／ダッシュボード要件／トレーニング計画。</p></div></div>
+      <div class="phase"><div class="n"></div><div><h4>構築</h4><p>環境・接続・データモデル・ダッシュボード／アプリ。</p></div></div>
+      <div class="phase"><div class="n"></div><div><h4>トレーニング</h4><p>役割別のハンズオン。</p></div></div>
+      <div class="phase"><div class="n"></div><div><h4>定着・伴走</h4><p>レビュー・改善・Q&amp;A で使い続ける状態へ。</p></div></div>
+      <div class="phase"><div class="n"></div><div><h4>内製化 / 自走</h4><p>ドキュメント移管・CoE 構築（Enterprise）。</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">FAQ</p>
+    <h2>よくあるご質問</h2>
+    <details class="faq"><summary>データはどこに保存されますか？</summary><p>Sigma はデータを保持しません。貴社の DWH 上のデータに直接クエリするため、データのコピーが増えません。</p></details>
+    <details class="faq"><summary>Excel から移行できますか？</summary><p>Sigma は表計算に近い操作感のため、Excel ユーザーの学習コストを抑えられます。既存の集計ロジックはデータモデルとして再現・標準化します。</p></details>
+    <details class="faq"><summary>まず小さく試せますか？途中で階層を上げられますか？</summary><p>はい。Light で PoC を実施し、価値を確認してから Standard・Enterprise へ段階的に拡張できます。</p></details>
+    <details class="faq"><summary>Sigma のライセンスはどうすればよいですか？</summary><p>弊社が Sigma ライセンスの手配・提供まで行います（本サービスに含みます）。ライセンスと導入支援をワンストップでご提供するため、別途の調達手続きは不要です。既にご契約済みの場合はその分を調整いたします。</p></details>
+    <details class="faq"><summary>内製化して自社だけで運用できますか？</summary><p>それが私たちのゴールです。ドキュメント化とトレーニングにより、最終的に貴社が自走できる状態を目指します（Enterprise では CoE 構築を支援）。</p></details>
+  </div></section>
+
+  <section class="block"><div class="wrap">
+    <p class="eyebrow">Next Step</p>
+    <h2>まずは初回ヒアリング（無料）から。</h2>
+    <div class="grid cols-3" style="margin-top:18px">
+      <div class="card"><h3>1. 初回ヒアリング</h3><p>約 60 分。現状・目的・データ基盤・体制を伺います（別紙シート）。</p></div>
+      <div class="card"><h3>2. 要件整理・お見積り</h3><p>階層と要件を確定し、正式見積をご提示します。</p></div>
+      <div class="card"><h3>3. キックオフ</h3><p>契約後、キックオフでプロジェクトを開始します（別紙資料）。</p></div>
+    </div>
+    <div class="cta" style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn primary" data-goto="hearing">ヒアリングシートを見る →</button>
+      <button class="btn ghost" data-goto="kickoff">キックオフ資料を見る</button>
+    </div>
+  </div></section>
+</main>
+
+<!-- ===================== キックオフ ===================== -->
+<main id="view-kickoff" class="hidden">
+  <section class="block" style="border-top:0"><div class="wrap">
+    <p class="eyebrow">Kickoff Materials</p>
+    <h2>キックオフ資料</h2>
+    <p class="sub">契約後、プロジェクト開始のキックオフミーティングで使う資料です。階層を選んでください。</p>
+    <div class="pills" id="ko-pills" role="tablist">
+      <button class="pill" role="tab" aria-selected="true"  data-ko="Light"      style="--tc:var(--t-light)">Light</button>
+      <button class="pill" role="tab" aria-selected="false" data-ko="Standard"   style="--tc:var(--t-standard)">Standard</button>
+      <button class="pill" role="tab" aria-selected="false" data-ko="Enterprise" style="--tc:var(--t-ent)">Enterprise</button>
+    </div>
+
+    <!-- KO Light -->
+    <div class="doc ko-panel" data-ko="Light" style="--tc:var(--t-light)">
+      <div class="doc-head"><span class="tag">Kickoff · Light</span><span class="muted tnum">期間 2〜4 週間</span></div>
+      <h3>1. 本日のゴール</h3>
+      <ul class="clean"><li>プロジェクトの目的・ゴールを全員で合意する</li><li>スコープ・進め方・スケジュールを確認する</li><li>役割分担と次アクションを確定する</li></ul>
+      <h3>2. プロジェクトの目的</h3>
+      <p>Light のゴールは <strong>小さく始めて Sigma の価値を確かめる（PoC）</strong>。成功の定義（例）：「主要ユーザーが自分でダッシュボードを閲覧・簡単な編集ができる」。</p>
+      <h3>3. スコープ</h3>
+      <h4>やること</h4>
+      <ul class="clean"><li>環境の初期設定（組織・ユーザー招待・基本セキュリティ）</li><li>データ接続 1 件（例: Snowflake）／基本セットアップ</li><li>ダッシュボード 1〜2 本の構築</li><li>基礎トレーニング 1 回／簡易運用ガイド</li></ul>
+      <h4>やらないこと（対象外）</h4>
+      <ul class="clean"><li>複数接続・全社データモデル → Standard 以降</li><li>権限・ガバナンスの詳細設計 → Standard 以降</li><li>Embedded／API／内製化 → Enterprise</li></ul>
+      <h3>4. スケジュール（目安）</h3>
+      <div class="tablewrap"><table><thead><tr><th>週</th><th>マイルストーン</th><th>主担当</th></tr></thead><tbody>
+        <tr><td>W1</td><td>キックオフ／接続情報受領／環境初期設定</td><td>貴社・弊社</td></tr>
+        <tr><td>W1〜2</td><td>データ接続・基本セットアップ</td><td>弊社</td></tr>
+        <tr><td>W2〜3</td><td>ダッシュボード構築・レビュー</td><td>弊社→貴社</td></tr>
+        <tr><td>W3〜4</td><td>基礎トレーニング／運用ガイド／振り返り</td><td>弊社</td></tr>
+      </tbody></table></div>
+      <h3>5. 貴社ご準備事項</h3>
+      <ul class="check"><li>DWH への接続情報・アクセス権</li><li>Sigma ライセンス（弊社にて手配・提供。契約済みの場合は共有）</li><li>対象データの概要（主要テーブル・指標）</li><li>トレーニング参加者の確定</li></ul>
+      <h3>6. 役割分担（RACI 抜粋）</h3>
+      <div class="tablewrap"><table><thead><tr><th>タスク</th><th class="center">貴社</th><th class="center">弊社</th></tr></thead><tbody>
+        <tr><td>接続情報・データ提供</td><td class="center">R</td><td class="center">C</td></tr>
+        <tr><td>環境構築・接続設定</td><td class="center">C</td><td class="center">R</td></tr>
+        <tr><td>ダッシュボード構築</td><td class="center">A（要件・承認）</td><td class="center">R</td></tr>
+        <tr><td>トレーニング受講</td><td class="center">R</td><td class="center">R（実施）</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">R=実行 / A=承認 / C=協力</p>
+      <h3>7. リスク・懸念と対策</h3>
+      <ul class="clean pain"><li>接続情報の準備遅延 → 事前チェックリストで先行手当て。</li><li>対象ダッシュボードの要件が曖昧 → W1 で 1〜2 本に絞り込み合意。</li></ul>
+      <h3>8. 次アクション</h3>
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>アクション</th><th>担当</th><th>期限</th></tr></thead><tbody>
+        <tr><td>1</td><td>接続情報の共有</td><td>貴社</td><td>W1</td></tr>
+        <tr><td>2</td><td>環境初期設定</td><td>弊社</td><td>W1</td></tr>
+        <tr><td>3</td><td>ダッシュボード要件の確定（1〜2 本）</td><td>貴社・弊社</td><td>W1</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <!-- KO Standard -->
+    <div class="doc ko-panel hidden" data-ko="Standard" style="--tc:var(--t-standard)">
+      <div class="doc-head"><span class="tag">Kickoff · Standard</span><span class="muted tnum">期間 6〜10 週間</span></div>
+      <h3>1. 本日のゴール</h3>
+      <ul class="clean"><li>目的・成功指標（KPI）を合意する</li><li>データモデル・権限・ダッシュボード・トレーニングのスコープを確認する</li><li>ロールアウトと定着の進め方・役割分担・スケジュールを確定する</li></ul>
+      <h3>2. 目的と成功指標</h3>
+      <p>Standard のゴールは <strong>複数部門が Sigma で自走し、数字の定義が統一された状態</strong>。KPI 例：月間アクティブ __ 名以上／レポート依頼 __% 削減／指標カタログ整備率 100%。</p>
+      <h3>3. スコープ</h3>
+      <h4>やること</h4>
+      <ul class="clean"><li>複数データ接続の構成</li><li>再利用可能なデータモデル設計・構築（命名規則・指標定義の標準化）</li><li>ダッシュボード／アプリ 5〜8 本</li><li>権限・ガバナンス設計（teams / account types / 共有ポリシー）</li><li>役割別トレーニング 複数回／1〜2 ヶ月の定着伴走／運用ハンドブック</li></ul>
+      <h4>やらないこと</h4>
+      <ul class="clean"><li>全社ロールアウト・CoE 構築・Embedded／API → Enterprise</li></ul>
+      <h3>4. スケジュール（目安）</h3>
+      <div class="tablewrap"><table><thead><tr><th>フェーズ</th><th>週</th><th>内容</th></tr></thead><tbody>
+        <tr><td>P1 設計</td><td>W1〜2</td><td>目的整理・データモデル・権限・ダッシュボード要件</td></tr>
+        <tr><td>P2 構築</td><td>W3〜6</td><td>接続・データモデル・ダッシュボード／アプリ</td></tr>
+        <tr><td>P3 研修</td><td>W6〜7</td><td>役割別ハンズオン（複数回）</td></tr>
+        <tr><td>P4 定着</td><td>W7〜10</td><td>定例レビュー・改善・Q&amp;A（伴走）</td></tr>
+      </tbody></table></div>
+      <h3>5. 貴社ご準備事項</h3>
+      <ul class="check"><li>複数 DWH／接続情報とアクセス権</li><li>Sigma ライセンス（弊社にて手配・提供。契約済みの場合は共有）</li><li>対象データの概要・主要指標の定義（現状 Excel 集計含む）</li><li>部門代表ユーザーのアサイン</li><li>権限方針（部門・役割ごとのアクセス範囲）</li></ul>
+      <h3>6. 役割分担（RACI 抜粋）</h3>
+      <div class="tablewrap"><table><thead><tr><th>タスク</th><th class="center">貴社</th><th class="center">弊社</th></tr></thead><tbody>
+        <tr><td>データ提供・品質確認</td><td class="center">R</td><td class="center">C</td></tr>
+        <tr><td>データモデル設計</td><td class="center">A</td><td class="center">R</td></tr>
+        <tr><td>権限・ガバナンス方針決定</td><td class="center">A</td><td class="center">R（提案）</td></tr>
+        <tr><td>ダッシュボード要件定義</td><td class="center">R</td><td class="center">C</td></tr>
+        <tr><td>ダッシュボード構築</td><td class="center">A</td><td class="center">R</td></tr>
+        <tr><td>トレーニング参加・展開</td><td class="center">R</td><td class="center">R（実施）</td></tr>
+        <tr><td>定着・社内推進</td><td class="center">R</td><td class="center">C</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">R=実行 / A=承認 / C=協力</p>
+      <h3>7. リスク・懸念と対策</h3>
+      <div class="tablewrap"><table><thead><tr><th>リスク</th><th>影響</th><th>対策</th></tr></thead><tbody>
+        <tr><td>指標定義が部門でバラバラ</td><td>手戻り</td><td>Phase 1 で指標カタログを先に合意</td></tr>
+        <tr><td>データ品質・鮮度の問題</td><td>信頼性</td><td>データ管理者と早期に確認</td></tr>
+        <tr><td>現場の巻き込み不足</td><td>定着不全</td><td>役割別トレーニング＋伴走で推進</td></tr>
+      </tbody></table></div>
+      <h3>8. 次アクション</h3>
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>アクション</th><th>担当</th><th>期限</th></tr></thead><tbody>
+        <tr><td>1</td><td>接続情報・対象データ一覧の共有</td><td>貴社</td><td>W1</td></tr>
+        <tr><td>2</td><td>データモデル設計ドラフト</td><td>弊社</td><td>W2</td></tr>
+        <tr><td>3</td><td>権限方針の合意</td><td>貴社・弊社</td><td>W2</td></tr>
+        <tr><td>4</td><td>ダッシュボード優先順位の確定（5〜8 本）</td><td>貴社</td><td>W2</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <!-- KO Enterprise -->
+    <div class="doc ko-panel hidden" data-ko="Enterprise" style="--tc:var(--t-ent)">
+      <div class="doc-head"><span class="tag">Kickoff · Enterprise</span><span class="muted tnum">期間 3〜6 ヶ月＋継続</span></div>
+      <h3>1. 本日のゴール</h3>
+      <ul class="clean"><li>全社データ活用のビジョンと本プロジェクトの位置づけを共有する</li><li>ガバナンス・セキュリティ・ロールアウト・内製化（CoE）の方針を合意する</li><li>フェーズ計画・体制・役割分担・意思決定プロセスを確定する</li></ul>
+      <h3>2. 体制</h3>
+      <p><strong>ステアリングコミッティ（月次）</strong>：エグゼクティブスポンサー／プロジェクトオーナー／セキュリティ・IT ガバナンス／弊社リード。<br><strong>実行チーム（週次）</strong>：データ管理者／部門アンバサダー（複数）／弊社コンサル・構築・トレーナー。</p>
+      <h3>3. ビジョンと成功指標</h3>
+      <p>ゴールは <strong>全社ロールアウト＋内製化（CoE 自走）＋（必要に応じ）組込み分析</strong>。KPI 例：対象部門展開率 100%／月間アクティブ __ 名／内製トレーナー __ 名育成／監査項目クリア率 100%。</p>
+      <h3>4. スコープ</h3>
+      <ul class="clean"><li>全社ガバナンス・セキュリティ設計（OAuth による行レベルセキュリティ、接続方式、監査、version tag 運用）</li><li>全社データモデル体系・指標カタログの標準化</li><li>複数部門への段階的ロールアウト（部門別ダッシュボード／アプリ）</li><li>Embedded Analytics（該当時）・REST API・自動化・外部連携</li><li>CoE 構築・内製化カリキュラム（役割別・トレーナー育成）</li><li>SLA 付き継続サポート</li></ul>
+      <h3>5. フェーズ計画</h3>
+      <div class="tablewrap"><table><thead><tr><th>フェーズ</th><th>期間</th><th>内容</th></tr></thead><tbody>
+        <tr><td>P0 ディスカバリー</td><td>〜2 週</td><td>現状・ビジョン・データ基盤・体制の整理</td></tr>
+        <tr><td>P1 設計</td><td>3〜6 週</td><td>ガバナンス／セキュリティ／モデル体系／ロールアウト計画</td></tr>
+        <tr><td>P2 基盤構築</td><td>4〜8 週</td><td>接続・OAuth／RLS・全社データモデル・共通基盤</td></tr>
+        <tr><td>P3 部門ロールアウト</td><td>波状</td><td>部門別ダッシュボード／アプリ・トレーニング</td></tr>
+        <tr><td>P4 内製化・CoE</td><td>並行〜継続</td><td>CoE 立ち上げ・トレーナー育成・ガイドライン</td></tr>
+        <tr><td>P5 継続支援</td><td>継続</td><td>SLA 保守・改善・拡張・Embedded／API</td></tr>
+      </tbody></table></div>
+      <h3>6. 貴社ご準備事項</h3>
+      <ul class="check"><li>全社 DWH／接続・OAuth 構成に必要な権限</li><li>Sigma のエンタープライズライセンス（弊社にて手配・提供。契約済みの場合は共有）</li><li>セキュリティ・IT ガバナンス担当のアサイン</li><li>部門アンバサダーのアサイン</li><li>（該当時）Embedded 対象アプリ／プロダクトの仕様</li></ul>
+      <h3>7. 役割分担（RACI 抜粋）</h3>
+      <div class="tablewrap"><table><thead><tr><th>タスク</th><th class="center">貴社経営</th><th class="center">貴社IT/データ</th><th class="center">部門</th><th class="center">弊社</th></tr></thead><tbody>
+        <tr><td>ビジョン・予算承認</td><td class="center">A</td><td class="center">C</td><td class="center">I</td><td class="center">C</td></tr>
+        <tr><td>セキュリティ方針決定</td><td class="center">A</td><td class="center">R</td><td class="center">I</td><td class="center">C</td></tr>
+        <tr><td>データモデル体系設計</td><td class="center">I</td><td class="center">A</td><td class="center">C</td><td class="center">R</td></tr>
+        <tr><td>部門ロールアウト</td><td class="center">I</td><td class="center">C</td><td class="center">R</td><td class="center">R</td></tr>
+        <tr><td>CoE 運営</td><td class="center">I</td><td class="center">A</td><td class="center">C</td><td class="center">R→移管</td></tr>
+        <tr><td>内製化トレーニング</td><td class="center">I</td><td class="center">C</td><td class="center">R</td><td class="center">R（実施）</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">R=実行 / A=承認 / C=協力 / I=情報共有</p>
+      <h3>8. リスク・懸念と対策</h3>
+      <div class="tablewrap"><table><thead><tr><th>リスク</th><th>影響</th><th>対策</th></tr></thead><tbody>
+        <tr><td>セキュリティ要件の未確定</td><td>全社展開の遅延</td><td>Phase 0〜1 で情シスと先行合意</td></tr>
+        <tr><td>部門ごとの温度差</td><td>定着ムラ</td><td>パイロット成功事例で横展開を牽引</td></tr>
+        <tr><td>内製化人材の確保</td><td>自走不全</td><td>早期にトレーナー候補を選定・育成</td></tr>
+        <tr><td>スコープ肥大</td><td>予算/納期</td><td>変更管理・フェーズ分割で統制</td></tr>
+      </tbody></table></div>
+      <h3>9. 次アクション</h3>
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>アクション</th><th>担当</th><th>期限</th></tr></thead><tbody>
+        <tr><td>1</td><td>ディスカバリー資料・現状データの共有</td><td>貴社</td><td>P0</td></tr>
+        <tr><td>2</td><td>セキュリティ／OAuth 方針の一次合意</td><td>貴社IT・弊社</td><td>P0〜1</td></tr>
+        <tr><td>3</td><td>先行（パイロット）部門の選定</td><td>貴社</td><td>P0</td></tr>
+        <tr><td>4</td><td>指標カタログ初版ドラフト</td><td>弊社</td><td>P1</td></tr>
+      </tbody></table></div>
+    </div>
+  </div></section>
+</main>
+
+<!-- ===================== ヒアリング ===================== -->
+<main id="view-hearing" class="hidden">
+  <section class="block" style="border-top:0"><div class="wrap">
+    <p class="eyebrow">Discovery Sheet</p>
+    <h2>初回ヒアリングシート</h2>
+    <p class="sub">現状・目的・データ基盤・体制を伺うためのシートです。分かる範囲でご記入ください（空欄でも構いません）。ライセンスは弊社にて手配・提供可能です。</p>
+    <div class="pills" id="he-pills" role="tablist">
+      <button class="pill" role="tab" aria-selected="true"  data-he="Light"      style="--tc:var(--t-light)">Light</button>
+      <button class="pill" role="tab" aria-selected="false" data-he="Standard"   style="--tc:var(--t-standard)">Standard</button>
+      <button class="pill" role="tab" aria-selected="false" data-he="Enterprise" style="--tc:var(--t-ent)">Enterprise</button>
+    </div>
+
+    <!-- HE Light -->
+    <div class="doc he-panel" data-he="Light" style="--tc:var(--t-light)">
+      <div class="doc-head"><span class="tag">Discovery · Light</span><span class="muted">所要 45〜60 分</span></div>
+      <h3>1. 目的・背景</h3>
+      <ol><li>Sigma を検討したきっかけ・解決したい課題は？ <span class="ans"></span></li><li>今回（Light）で「これができたら成功」と言える状態は？ <span class="ans"></span></li><li>意思決定に使いたい主要な数字・指標は？（売上・受注・稼働率 等）<span class="ans"></span></li></ol>
+      <h3>2. 現状のデータ活用</h3>
+      <ol start="4"><li>現在のレポート作成方法は？（Excel／スプレッドシート／既存 BI／その他）<span class="ans"></span></li><li>誰が担当し、どれくらい時間がかかっていますか？ <span class="ans"></span></li><li>現状の不満・ボトルネックは？ <span class="ans"></span></li></ol>
+      <h3>3. データ基盤</h3>
+      <ol start="7"><li>DWH は？（Snowflake／BigQuery／Databricks／Redshift／その他／未導入）<span class="ans"></span></li><li>接続情報・アクセス権の準備は可能ですか（誰が権限を持つか）<span class="ans"></span></li><li>今回対象にしたい主要テーブル／データは？（1〜2 個）<span class="ans"></span></li><li>データの更新頻度は？ <span class="ans"></span></li></ol>
+      <h3>4. Sigma ライセンス・環境</h3>
+      <p class="muted" style="font-size:13px">ライセンスは弊社にて手配・提供可能です（本サービスに含められます）。</p>
+      <ol start="11"><li>ライセンスの状況：<span class="ans">□ 契約済み（手配不要）　□ トライアル中　□ 未契約（弊社手配を希望）</span></li><li>想定利用人数・アカウント種別の希望（閲覧のみ／作成者 等）<span class="ans"></span></li></ol>
+      <h3>5. 作りたいダッシュボード（1〜2 本）</h3>
+      <ol start="13"><li>最初に作りたいダッシュボードのイメージ（誰が・何を見る？）①<span class="ans"></span> ②<span class="ans"></span></li><li>参考にしている既存レポート／画面は？（共有可否）<span class="ans"></span></li></ol>
+      <h3>6. 体制・スケジュール</h3>
+      <ol start="15"><li>トレーニング参加予定者は何名／役割？ <span class="ans"></span></li><li>意思決定者・データ担当者は誰ですか？ <span class="ans"></span></li><li>開始・お披露目の希望期限は？ <span class="ans"></span></li><li>社内の制約（セキュリティ規定・承認プロセス等）<span class="ans"></span></li></ol>
+    </div>
+
+    <!-- HE Standard -->
+    <div class="doc he-panel hidden" data-he="Standard" style="--tc:var(--t-standard)">
+      <div class="doc-head"><span class="tag">Discovery · Standard</span><span class="muted">所要 60〜90 分</span></div>
+      <h3>1. 目的・成功指標</h3>
+      <ol><li>本格導入で解決したい課題（優先順）①②③ <span class="ans"></span></li><li>完了時の「成功の定義」は？ <span class="ans"></span></li><li>測りたい KPI は？（MAU・レポート依頼削減率 等）<span class="ans"></span></li><li>経営・上位層からの期待は？ <span class="ans"></span></li></ol>
+      <h3>2. 現状のデータ活用と組織</h3>
+      <ol start="5"><li>現在のレポーティング手段と担当体制は？ <span class="ans"></span></li><li>部門ごとに数字の定義・集計は統一されていますか？ <span class="ans"></span></li><li>既存 BI の利用状況（併用／置換）<span class="ans"></span></li><li>推進できる社内キーパーソンは？ <span class="ans"></span></li></ol>
+      <h3>3. データ基盤・接続</h3>
+      <ol start="9"><li>DWH の種類（複数可）<span class="ans"></span></li><li>接続対象は何件？アクセス権・管理者は？ <span class="ans"></span></li><li>主要テーブルと更新頻度は？ <span class="ans"></span></li><li>データ品質・鮮度の課題は？ <span class="ans"></span></li></ol>
+      <h3>4. データモデル・指標</h3>
+      <ol start="13"><li>統一したい主要指標（指標カタログ候補）<span class="ans"></span></li><li>Excel 等で作り込んだ集計ロジック（再現対象）<span class="ans"></span></li><li>命名規則・データ定義のドキュメントは？ <span class="ans"></span></li></ol>
+      <h3>5. 権限・ガバナンス</h3>
+      <ol start="16"><li>部門・役割ごとに見せてよいデータ範囲の考え方 <span class="ans"></span></li><li>「編集できる人／見るだけの人」の区分 <span class="ans"></span></li><li>セキュリティ・コンプライアンス上の制約 <span class="ans"></span></li></ol>
+      <h3>6. ダッシュボード／アプリ（5〜8 本）</h3>
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>名称/用途</th><th>対象ユーザー</th><th>優先度</th></tr></thead><tbody>
+        <tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td></tr>
+      </tbody></table></div>
+      <ol start="20"><li>データ書き戻し（Input table）や業務アプリ的な使い方の希望 <span class="ans"></span></li></ol>
+      <h3>7. トレーニング・定着 ／ 8. ライセンス・スケジュール</h3>
+      <ol start="21"><li>トレーニング対象者の人数・役割（部門別）<span class="ans"></span></li><li>社内展開・定着を推進する体制は？ <span class="ans"></span></li><li>定着で懸念していること <span class="ans"></span></li><li>Sigma 契約状況：<span class="ans">□ 契約済み（手配不要）　□ トライアル　□ 未契約（弊社手配を希望）</span></li><li>希望スケジュール（開始・完了目安）<span class="ans"></span></li><li>社内承認プロセス・調達要件は？ <span class="ans"></span></li></ol>
+    </div>
+
+    <!-- HE Enterprise -->
+    <div class="doc he-panel hidden" data-he="Enterprise" style="--tc:var(--t-ent)">
+      <div class="doc-head"><span class="tag">Discovery · Enterprise</span><span class="muted">所要 90〜120 分（分割推奨）</span></div>
+      <h3>1. ビジョン・目的</h3>
+      <ol><li>全社データ活用のビジョン・中期目標は？ <span class="ans"></span></li><li>ゴールと経営が期待する成果は？ <span class="ans"></span></li><li>成功指標（KPI／OKR）は？ <span class="ans"></span></li><li>現在の外部依存と内製化への意向 <span class="ans"></span></li></ol>
+      <h3>2. 現状のデータ／BI 環境</h3>
+      <ol start="5"><li>既存 BI・分析ツールの利用状況・課題 <span class="ans"></span></li><li>データのコピー等、鮮度・ガバナンスの課題 <span class="ans"></span></li><li>全社の「数字の定義」統一状況 <span class="ans"></span></li><li>過去施策の成否 <span class="ans"></span></li></ol>
+      <h3>3. データ基盤・アーキテクチャ</h3>
+      <ol start="9"><li>DWH／レイク構成 <span class="ans"></span></li><li>ELT ツール（dbt, Fivetran 等）<span class="ans"></span></li><li>接続方式：<span class="ans">□ OAuth（個別認証／RLS）　□ サービスアカウント　□ 未定</span></li><li>データ量・同時利用者数の想定規模 <span class="ans"></span></li></ol>
+      <h3>4. セキュリティ・ガバナンス</h3>
+      <ol start="13"><li>アクセス制御要件（行レベル・部門分離・機微データ）<span class="ans"></span></li><li>認証基盤（SSO／IdP: Okta, Azure AD 等）<span class="ans"></span></li><li>監査ログ・コンプライアンス要件 <span class="ans"></span></li><li>データガバナンス組織・ポリシーの有無 <span class="ans"></span></li></ol>
+      <h3>5. ロールアウト ／ 6. 内製化・CoE</h3>
+      <ol start="17"><li>展開対象部門と先行（パイロット）部門 <span class="ans"></span></li><li>部門アンバサダー候補 <span class="ans"></span></li><li>展開の優先順位・期限 <span class="ans"></span></li><li>育成したい役割（アナリスト／モデル管理者／トレーナー）<span class="ans"></span></li><li>CoE 設置の意向・想定オーナー <span class="ans"></span></li><li>内製トレーナー候補の有無 <span class="ans"></span></li></ol>
+      <h3>7. 組込み分析（Embedded）・自動化 ※該当時</h3>
+      <ol start="23"><li>自社プロダクト／ポータルへの埋め込み要望 <span class="ans"></span></li><li>対象アプリと想定エンドユーザー <span class="ans"></span></li><li>REST API・自動配信・外部連携の要望 <span class="ans"></span></li></ol>
+      <h3>8. ダッシュボード／データアプリ（部門別）</h3>
+      <div class="tablewrap"><table><thead><tr><th>部門</th><th>ユースケース</th><th>対象ユーザー</th><th>優先度</th></tr></thead><tbody>
+        <tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr>
+      </tbody></table></div>
+      <ol start="27"><li>データ書き戻し（Input table）を伴う業務アプリ化の候補 <span class="ans"></span></li></ol>
+      <h3>9. 契約・調達・スケジュール ／ 10. リスク</h3>
+      <ol start="28"><li>Sigma 契約状況：<span class="ans">□ 契約済み（手配不要）　□ 交渉中　□ 未契約（弊社手配を希望）</span></li><li>予算・調達プロセス・承認フロー <span class="ans"></span></li><li>希望スケジュール（P0 開始・全社展開目標）<span class="ans"></span></li><li>社内的な障壁（温度差・人材不足・変更管理）<span class="ans"></span></li><li>譲れない制約・must 要件 <span class="ans"></span></li></ol>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong>sigma-practice</strong> — Sigma 導入支援パッケージ（Light / Standard / Enterprise）</p>
+  <p style="margin-top:6px">ご提案元: 合同会社unazuku（表記は確認中）　｜　価格はすべて税別・プレースホルダー（ライセンス費用を含む前提）。正式値は要件確定後にご提示します。</p>
+  <p style="margin-top:6px" class="muted">内容は Sigma 公式ドキュメント（help.sigmacomputing.com）に基づきます。</p>
+</div></footer>
+
+<script>
+(function(){
+  // theme toggle
+  var root=document.documentElement, tb=document.getElementById('themeBtn');
+  tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
+    root.setAttribute('data-theme', cur==='dark'?'light':'dark');
+  });
+  // main view tabs
+  var tabs=document.querySelectorAll('.tab'),
+      views={proposal:document.getElementById('view-proposal'),kickoff:document.getElementById('view-kickoff'),hearing:document.getElementById('view-hearing')};
+  function show(v){
+    for(var k in views){views[k].classList.toggle('hidden',k!==v);}
+    tabs.forEach(function(t){t.setAttribute('aria-selected', t.dataset.view===v?'true':'false');});
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.view);});});
+  document.querySelectorAll('[data-goto]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.goto);});});
+  // sub-pill switchers (kickoff + hearing)
+  function wirePills(pillSel, panelSel, attr){
+    var pills=document.querySelectorAll(pillSel), panels=document.querySelectorAll(panelSel);
+    pills.forEach(function(p){p.addEventListener('click',function(){
+      var v=p.dataset[attr];
+      pills.forEach(function(x){x.setAttribute('aria-selected', x===p?'true':'false');});
+      panels.forEach(function(pan){pan.classList.toggle('hidden', pan.dataset[attr]!==v);});
+    });});
+  }
+  wirePills('#ko-pills .pill','.ko-panel','ko');
+  wirePills('#he-pills .pill','.he-panel','he');
+})();
+</script>
+</body>
+</html>
